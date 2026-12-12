@@ -642,6 +642,9 @@
     <ClCompile Include="NtlSmaa.cpp">
       <Filter>SceneManager</Filter>
     </ClCompile>
+    <ClCompile Include="NtlVegetationWind.cpp">
+      <Filter>SceneManager</Filter>
+    </ClCompile>
     <ClCompile Include="NtlTerrainShader.cpp">
       <Filter>SceneManager</Filter>
     </ClCompile>
@@ -1326,6 +1329,12 @@
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="smaa\SearchTex.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlVegetationWind.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlVegetationWindShader.h">
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="NtlTerrainShader.h">
