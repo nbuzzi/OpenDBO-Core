@@ -29,6 +29,7 @@
 #include "mg_opcodes.h"
 #include "ScriptAlgoObjectManager.h"
 #include "Companion.h"
+#include "ChipFusionPolicy.h"
 #include "DynamicFieldSystemEvent.h"
 #include "DragonballHunt.h"
 #include "DragonballScramble.h"
@@ -505,6 +506,33 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 				NTL_PRINT(PRINT_APP, "[COMPANION] %s ignored: expected item, summonSkill, npc, damageCapPercent, buffParty, buff1[, buff2[, buff3]]", key);
 		}
 		companion::Cfg() = companion::Sanitize(cp);
+	}
+
+	// Optional. A missing section leaves Chip Fusion off (ChipFusionPolicy.h).
+	{
+		chip_fusion_policy::Config cf;
+		CNtlString raw;
+		if (file.Read("CHIP_FUSION", "Enabled", raw)) cf.bEnabled = atoi(raw.c_str()) != 0;
+		if (file.Read("CHIP_FUSION", "FirstChipTblidx", raw)) cf.firstChip = (std::uint32_t)strtoul(raw.c_str(), NULL, 10);
+		if (file.Read("CHIP_FUSION", "FamilyCount", raw)) cf.familyCount = (std::uint32_t)strtoul(raw.c_str(), NULL, 10);
+		if (file.Read("CHIP_FUSION", "LevelCount", raw)) cf.levelCount = (std::uint32_t)strtoul(raw.c_str(), NULL, 10);
+		if (file.Read("CHIP_FUSION", "SuccessPercent", raw)) cf.nSuccessPercent = atoi(raw.c_str());
+		for (unsigned level = 2; level <= chip_fusion_policy::MAX_LEVELS; ++level)
+		{
+			char key[16];
+			sprintf_s(key, "Cost%u", level);
+			if (file.Read("CHIP_FUSION", key, raw)) cf.adwCost[level] = (DWORD)strtoul(raw.c_str(), NULL, 10);
+		}
+		if (file.Read("CHIP_FUSION", "FailConsumes", raw)) cf.nFailConsumes = atoi(raw.c_str());
+		if (file.Read("CHIP_FUSION", "RequireSameFamily", raw)) cf.bRequireSameFamily = atoi(raw.c_str()) != 0;
+		if (file.Read("CHIP_FUSION", "MaxNpcDistance", raw)) cf.fMaxNpcDistance = (float)atof(raw.c_str());
+		if (file.Read("CHIP_FUSION", "CooldownMs", raw)) cf.dwCooldownMs = (unsigned int)strtoul(raw.c_str(), NULL, 10);
+		chip_fusion_policy::Cfg() = chip_fusion_policy::Sanitize(cf);
+		if (chip_fusion_policy::Cfg().bEnabled)
+			NTL_PRINT(PRINT_APP, "[CHIP_FUSION] enabled: chips %u..%u, %u%% success", chip_fusion_policy::Cfg().firstChip,
+				chip_fusion_policy::LastChip(chip_fusion_policy::Cfg()), (unsigned)chip_fusion_policy::Cfg().nSuccessPercent);
+		else if (cf.bEnabled)
+			NTL_PRINT(PRINT_APP, "[CHIP_FUSION] invalid FirstChipTblidx, Chip Fusion disabled");
 	}
 
 	// Optional, off when missing.
